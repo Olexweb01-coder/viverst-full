@@ -4,6 +4,7 @@ import { useAuth } from './lib/hooks.js'
 import { isOps } from './lib/constants.js'
 import Shell from './components/Shell.jsx'
 import Login from './pages/Login.jsx'
+import Welcome from './pages/Welcome.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import Products from './pages/Products.jsx'
 import ProductEdit from './pages/ProductEdit.jsx'
@@ -39,6 +40,8 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
+          {/* invite and password emails land here, signed in or not */}
+          <Route path="welcome" element={<Welcome />} />
           <Route element={<Gate />}>
             <Route index element={<Dashboard />} />
             <Route path="assistant" element={<Assistant />} />

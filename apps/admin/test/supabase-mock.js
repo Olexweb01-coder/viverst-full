@@ -1,10 +1,10 @@
 /* A stand-in for @supabase/supabase-js used only by the headless test. It
    answers the queries the admin makes with fixed data and records writes. */
 const OWNER = { id: '11111111-1111-1111-1111-111111111111', email: 'owner@viverst.com' }
-export const state = { session: { user: OWNER }, writes: [], uploads: [], invokes: [], role: 'owner' }
+export const state = { session: { user: OWNER }, writes: [], uploads: [], invokes: [], role: 'owner', invites: 'on', authCalls: [] }
 
 const DATA = {
-  get staff() { return [{ user_id: OWNER.id, email: OWNER.email, name: 'Viverst', role: state.role || 'owner', active: true }] },
+  get staff() { return [{ user_id: OWNER.id, email: OWNER.email, name: 'Viverst', role: state.role || 'owner', active: true }, { user_id: 'u-pending', email: 'pending@x.com', name: 'Pending Person', role: 'editor', active: true }] },
   product_categories: [{ id: 'c1', name: 'Grains', slug: 'grains', sort: 0 }],
   products: [
     { id: 'p1', slug: 'yellow-maize', name: 'Yellow maize', unit: '50 kg bag', price_kobo: 4500000, compare_at_kobo: null, images: ['products/a.jpg'], active: true, featured: false, sort: 0, category_id: 'c1', summary: 'Dried and graded', description: '', product_categories: { name: 'Grains' }, inventory: { on_hand: 7 } },
@@ -90,10 +90,19 @@ export function createClient() {
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
       signInWithPassword: async ({ email }) => email === 'bad@x.com' ? { error: { message: 'Invalid login credentials' } } : { data: {}, error: null },
       signOut: async () => { state.session = null },
+      updateUser: async (attrs) => { state.authCalls.push({ name: 'updateUser', attrs }); return { data: {}, error: null } },
+      resetPasswordForEmail: async (email, opts) => { state.authCalls.push({ name: 'resetPasswordForEmail', email, opts }); return { data: {}, error: null } },
     },
     from: builder,
     functions: { invoke: async (name, { body }) => {
       state.invokes.push({ name, body })
+      if (name === 'invite-staff') {
+        // not deployed yet: Supabase answers 404 with no "error" field
+        if (state.invites === 'offline') return { data: null, error: { name: 'FunctionsHttpError', message: 'Edge Function returned a non-2xx status code', context: { status: 404, json: async () => ({ code: 'NOT_FOUND', message: 'Requested function was not found' }) } } }
+        if (body.action === 'list') return { data: { ok: true, people: [{ user_id: OWNER.id, pending: false, last_sign_in_at: new Date().toISOString() }, { user_id: 'u-pending', pending: true, last_sign_in_at: null }] }, error: null }
+        if (body.email === 'taken@x.com') return { data: null, error: { name: 'FunctionsHttpError', message: 'non-2xx', context: { status: 400, json: async () => ({ ok: false, error: 'There must always be at least one active owner.' }) } } }
+        return { data: { ok: true, kind: body.email === 'customer@x.com' ? 'existing' : 'invited', email: body.email }, error: null }
+      }
       if (name === 'assistant') return { data: { ok: true, provider: 'groq', answer: 'One order is **awaiting payment** [1].\n\n- VA-1001 from Ada', sources: [{ title: 'Orders', url: 'https://x/orders' }], actions: [{ type: 'queue_topic', topic: 'Storing maize through the rains', arm: 'agro' }, { type: 'open', path: '/orders?status=awaiting_payment', label: 'See awaiting payment' }] }, error: null }
       return { data: { ok: true, post: { id: 'post9', title: 'Storing maize well' }, provider: 'groq', sources: 3 }, error: null } } },
     rpc: async (name, args) => { rpcCalls.push({ name, args }); const r = RPC[name]?.(args); return r && (r.error || 'data' in r) ? r : { data: r ?? null, error: null } },

@@ -339,14 +339,58 @@ if (!evw?.row.kind || !evw?.row.mode) problems.push('event type/format not saved
 if (!evw || evw.row.status !== 'draft') problems.push('unpublish did not save draft status')
 
 console.log('\n STAFF')
-go('/staff'); await waitFor(() => h1() === 'Staff' && document.querySelector('tbody tr'), 'staff list')
-const st = [...document.querySelectorAll('form input.input')]
-setVal(st[0], 'ghost@x.com'); document.querySelector('form').requestSubmit(); await sleep(100)
-console.log(`  unknown email → ${document.querySelector('.note-error')?.textContent.slice(0, 40) ?? 'NO ERROR'}`)
-setVal(st[0], 'new@x.com'); setVal(st[1], 'Nkem'); document.querySelector('form').requestSubmit(); await sleep(100)
-const added = rpcCalls.filter((c) => c.name === 'add_staff').pop()
-console.log(`  add → add_staff(${added?.args.p_email}, ${added?.args.p_role})`)
-if (added?.args.p_email !== 'new@x.com') problems.push('add_staff not called correctly')
+go('/staff'); await waitFor(() => h1() === 'Staff' && document.querySelectorAll('tbody tr').length === 2, 'staff list')
+await waitFor(() => document.body.textContent.includes('hasn’t set a password yet'), 'invited status shown')
+console.log(`  list → ${[...document.querySelectorAll('tbody tr')].map((tr) => tr.querySelector('strong').textContent + (tr.textContent.includes('hasn’t set') ? ' (invited)' : '')).join(', ')}`)
+if (!document.querySelector('button[aria-label="Resend invite to pending@x.com"]')) problems.push('no resend button for a pending invite')
+if (document.querySelector('button[aria-label="Resend invite to owner@viverst.com"]')) problems.push('resend offered for someone already signed in')
+{
+  const inviteForm = document.querySelectorAll('form')[0]
+  const inp = inviteForm.querySelectorAll('input.input')
+  setVal(inp[0], 'new@x.com'); setVal(inp[1], 'Nkem'); setVal(inviteForm.querySelector('select'), 'manager')
+  state.invokes.length = 0; inviteForm.requestSubmit()
+  await waitFor(() => document.querySelector('.note-ok')?.textContent.includes('Invite sent'), 'invite confirmation')
+  const iv = state.invokes.find((i) => i.name === 'invite-staff' && i.body.action === 'invite')
+  console.log(`  invite → invite-staff(${iv?.body.email}, ${iv?.body.role}, ${iv?.body.redirect_to}) → "${document.querySelector('.note-ok')?.textContent.slice(0, 50)}…"`)
+  if (iv?.body.email !== 'new@x.com' || iv?.body.role !== 'manager' || iv?.body.redirect_to !== 'http://localhost/welcome') problems.push('invite not sent correctly')
+  if (rpcCalls.some((c) => c.name === 'add_staff')) problems.push('invite used the old add_staff path')
+
+  setVal(inp[0], 'customer@x.com'); inviteForm.requestSubmit()
+  await waitFor(() => document.querySelector('.note-ok')?.textContent.includes('already had an account'), 'existing-account message')
+  console.log(`  existing account → "${document.querySelector('.note-ok')?.textContent.slice(0, 60)}…"`)
+
+  setVal(inp[0], 'taken@x.com'); inviteForm.requestSubmit()
+  await waitFor(() => document.querySelector('.note-error')?.textContent.includes('active owner'), 'server refusal shown')
+  console.log(`  server refuses → "${document.querySelector('.note-error')?.textContent}"`)
+
+  state.invokes.length = 0
+  document.querySelector('button[aria-label="Resend invite to pending@x.com"]').click()
+  await waitFor(() => document.querySelector('.note-ok')?.textContent.includes('Sent again'), 'resend confirmation')
+  const rs = state.invokes.find((i) => i.name === 'invite-staff' && i.body.action === 'invite')
+  console.log(`  resend → ${rs?.body.email} as ${rs?.body.role}`)
+  if (rs?.body.email !== 'pending@x.com' || rs?.body.role !== 'editor') problems.push('resend did not keep the role')
+  audit('/staff')
+}
+{
+  // invite-staff not deployed yet: say so and open the no-email way
+  state.invites = 'offline'
+  go('/'); await waitFor(() => h1().startsWith('Good'), 'back to dashboard')
+  go('/staff'); await waitFor(() => h1() === 'Staff' && document.querySelector('details')?.open, 'manual add opened when invites are off')
+  const inviteForm = document.querySelectorAll('form')[0]
+  setVal(inviteForm.querySelector('input.input'), 'new@x.com'); inviteForm.requestSubmit()
+  await waitFor(() => document.querySelector('.note-error')?.textContent.includes('aren’t switched on yet'), 'offline message')
+  console.log(`  function not live → "${document.querySelector('.note-error')?.textContent.slice(0, 60)}…"`)
+  const manual = document.querySelector('details form')
+  const mi = manual.querySelectorAll('input.input')
+  setVal(mi[0], 'ghost@x.com'); manual.requestSubmit(); await sleep(100)
+  console.log(`  manual, unknown email → ${document.querySelector('.note-error')?.textContent.slice(0, 40) ?? 'NO ERROR'}`)
+  setVal(mi[0], 'old@x.com'); setVal(mi[1], 'Ola'); manual.requestSubmit(); await sleep(100)
+  const added = rpcCalls.filter((c) => c.name === 'add_staff').pop()
+  console.log(`  manual add → add_staff(${added?.args.p_email}, ${added?.args.p_role})`)
+  if (added?.args.p_email !== 'old@x.com') problems.push('manual add_staff not called correctly')
+  audit('/staff (invites off)')
+  state.invites = 'on'
+}
 
 console.log('\n FOOD PACKAGE')
 {
@@ -417,6 +461,46 @@ const login = [...document.querySelectorAll('input')]
 setVal(login[0], 'bad@x.com'); setVal(login[1], 'nope'); document.querySelector('form').requestSubmit(); await sleep(80)
 console.log(`  wrong password → ${document.querySelector('.note-error')?.textContent ?? 'NO MESSAGE'}`)
 if (!document.querySelector('.note-error')) problems.push('bad login showed no error')
+
+console.log('\n FORGOT PASSWORD AND SET PASSWORD')
+{
+  const forgot = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Forgot password?')
+  setVal(login[0], ''); forgot.click(); await sleep(60)
+  console.log(`  no email typed → ${document.querySelector('.note-error')?.textContent}`)
+  if (state.authCalls.some((c) => c.name === 'resetPasswordForEmail')) problems.push('reset sent with no email')
+  setVal(login[0], 'pending@x.com'); forgot.click(); await waitFor(() => document.querySelector('.note-ok'), 'reset confirmation')
+  const rc = state.authCalls.find((c) => c.name === 'resetPasswordForEmail')
+  console.log(`  forgot → reset email to ${rc?.email}, link opens ${rc?.opts.redirectTo}`)
+  if (rc?.email !== 'pending@x.com' || rc?.opts.redirectTo !== 'http://localhost/welcome') problems.push('forgot password sent wrongly')
+
+  // signed out on /welcome with an expired link
+  root2.unmount()
+  window.history.replaceState({}, '', '/welcome#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired')
+  const r3 = createRoot(document.getElementById('root')); r3.render(<App />)
+  await waitFor(() => h1() === 'This link has expired', 'expired link page')
+  console.log(`  expired link → "${h1()}"`)
+  audit('/welcome (expired)')
+  r3.unmount()
+
+  // arriving from the email: Supabase has signed them in; they choose a password
+  window.history.replaceState({}, '', '/welcome')
+  state.session = { user: { id: 'u-pending', email: 'pending@x.com' } }
+  const r4 = createRoot(document.getElementById('root')); r4.render(<App />)
+  await waitFor(() => h1() === 'Set your password' && document.querySelectorAll('input[type=password]').length === 2, 'set password form')
+  audit('/welcome')
+  const pw = document.querySelectorAll('input[type=password]')
+  setVal(pw[0], 'short'); setVal(pw[1], 'short'); document.querySelector('form').requestSubmit(); await sleep(60)
+  console.log(`  too short → ${document.querySelector('.note-error')?.textContent}`)
+  setVal(pw[0], 'longenough1'); setVal(pw[1], 'different22'); document.querySelector('form').requestSubmit(); await sleep(60)
+  console.log(`  mismatch → ${document.querySelector('.note-error')?.textContent}`)
+  if (state.authCalls.some((c) => c.name === 'updateUser')) problems.push('password saved before checks passed')
+  setVal(pw[0], 'longenough1'); setVal(pw[1], 'longenough1'); document.querySelector('form').requestSubmit()
+  await waitFor(() => window.location.pathname === '/' && h1().startsWith('Good'), 'into the admin after setting password')
+  const uu = state.authCalls.find((c) => c.name === 'updateUser')
+  console.log(`  saved → updateUser(password ${uu?.attrs.password?.length} chars), now on "${h1()}" as an editor`)
+  if (uu?.attrs.password !== 'longenough1') problems.push('password not saved')
+  r4.unmount()
+}
 
 console.log(`\n ACCESSIBILITY: ${a11y.length} issue(s)`); for (const x of a11y) console.log('  ✗', x)
 console.log(`\n PROBLEMS: ${problems.length}`); for (const x of problems) console.log('  ✗', x)
