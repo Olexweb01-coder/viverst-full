@@ -82,6 +82,17 @@ export default function Staff() {
     if (error) setError(error.message); else { setFlash(msg); load() }
   }
 
+  // removed people can be deleted from the list for good; asks once before doing it.
+  // Only the staff row goes: their sign-in account stays (it may be a shop account too),
+  // and they can be invited again later.
+  const [confirmDel, setConfirmDel] = useState(null)
+  async function del(r) {
+    setBusy(true); setError('')
+    const { error } = await supabase.from('staff').delete().eq('user_id', r.user_id).eq('active', false)
+    setBusy(false); setConfirmDel(null)
+    if (error) setError(error.message); else { setFlash(`${r.email} deleted from staff.`); load() }
+  }
+
   if (me?.role !== 'owner') return <div className="page"><PageHead title="Staff" /><Note kind="info">Only the owner can manage staff.</Note></div>
 
   return (
@@ -135,7 +146,15 @@ export default function Staff() {
                 {' '}{r.user_id !== me.user_id && (
                 r.active
                   ? <button type="button" className="btn btn-sm btn-danger" disabled={busy} onClick={() => setRow(r.user_id, { active: false }, 'Access removed.')}>Remove access</button>
-                  : <button type="button" className="btn btn-sm" disabled={busy} onClick={() => setRow(r.user_id, { active: true }, 'Access restored.')}>Restore</button>)}
+                  : confirmDel === r.user_id
+                    ? <>
+                        <button type="button" className="btn btn-sm btn-danger" disabled={busy} onClick={() => del(r)} aria-label={`Confirm delete ${r.email}`}>Yes, delete</button>
+                        {' '}<button type="button" className="btn btn-sm" disabled={busy} onClick={() => setConfirmDel(null)}>Cancel</button>
+                      </>
+                    : <>
+                        <button type="button" className="btn btn-sm" disabled={busy} onClick={() => setRow(r.user_id, { active: true }, 'Access restored.')}>Restore</button>
+                        {' '}<button type="button" className="btn btn-sm btn-danger" disabled={busy} onClick={() => setConfirmDel(r.user_id)} aria-label={`Delete ${r.email}`}>Delete</button>
+                      </>)}
               </td>
             </tr>))}</tbody>
         </table></div></div>

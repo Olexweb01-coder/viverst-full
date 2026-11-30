@@ -83,11 +83,10 @@ if (!document.querySelector('.rail').classList.contains('open')) problems.push('
 console.log(`  tap "Orders" → ${h1()}, rail ${document.querySelector('.rail').classList.contains('open') ? 'STILL OPEN' : 'closed'}`)
 if (document.querySelector('.rail').classList.contains('open')) problems.push('drawer did not close on navigation')
 
-console.log('\n HOSTING NOTICE')
-go('/'); await waitFor(() => h1().startsWith('Good') && document.querySelector('.hosting-notice'), 'notice on Today')
-document.querySelector('.hosting-notice button').click(); await sleep(40)
-console.log(`  shown on Today, dismissed → ${document.querySelector('.hosting-notice') ? 'STILL VISIBLE' : 'hidden'}; stored=${!!window.localStorage.getItem('viverst-admin:hosting-notice-dismissed')}`)
-if (document.querySelector('.hosting-notice')) problems.push('hosting notice did not hide on dismiss')
+console.log('\n HOSTING NOTICE (removed)')
+go('/'); await waitFor(() => h1().startsWith('Good'), 'Today')
+console.log(`  Today → ${document.querySelector('.hosting-notice') || document.body.textContent.includes('Hosting reminder') ? 'STILL SHOWN' : 'no hosting reminder'}`)
+if (document.querySelector('.hosting-notice') || document.body.textContent.includes('Hosting reminder')) problems.push('hosting reminder still shown')
 
 console.log('\n PRODUCTS LIST')
 go('/products'); await waitFor(() => h1() === 'Products' && document.querySelectorAll('.filters button').length === 3, 'products page with filters')
@@ -339,7 +338,7 @@ if (!evw?.row.kind || !evw?.row.mode) problems.push('event type/format not saved
 if (!evw || evw.row.status !== 'draft') problems.push('unpublish did not save draft status')
 
 console.log('\n STAFF')
-go('/staff'); await waitFor(() => h1() === 'Staff' && document.querySelectorAll('tbody tr').length === 2, 'staff list')
+go('/staff'); await waitFor(() => h1() === 'Staff' && document.querySelectorAll('tbody tr').length === 3, 'staff list')
 await waitFor(() => document.body.textContent.includes('hasn’t set a password yet'), 'invited status shown')
 console.log(`  list → ${[...document.querySelectorAll('tbody tr')].map((tr) => tr.querySelector('strong').textContent + (tr.textContent.includes('hasn’t set') ? ' (invited)' : '')).join(', ')}`)
 if (!document.querySelector('button[aria-label="Resend invite to pending@x.com"]')) problems.push('no resend button for a pending invite')
@@ -370,6 +369,24 @@ if (document.querySelector('button[aria-label="Resend invite to owner@viverst.co
   console.log(`  resend → ${rs?.body.email} as ${rs?.body.role}`)
   if (rs?.body.email !== 'pending@x.com' || rs?.body.role !== 'editor') problems.push('resend did not keep the role')
   audit('/staff')
+
+  // a removed person can be deleted for good, after one confirmation
+  if (document.querySelector('button[aria-label="Delete pending@x.com"]')) problems.push('delete offered for someone who still has access')
+  if (document.querySelector('button[aria-label="Delete owner@viverst.com"]')) problems.push('delete offered for yourself')
+  state.writes.length = 0
+  document.querySelector('button[aria-label="Delete gone@x.com"]').click()
+  await waitFor(() => document.querySelector('button[aria-label="Confirm delete gone@x.com"]'), 'delete asks to confirm')
+  if (state.writes.some((w) => w.op === 'delete')) problems.push('deleted before confirming')
+  ;[...document.querySelectorAll('button')].find((b) => b.textContent === 'Cancel').click()
+  await waitFor(() => document.querySelector('button[aria-label="Delete gone@x.com"]'), 'cancel puts it back')
+  document.querySelector('button[aria-label="Delete gone@x.com"]').click()
+  await waitFor(() => document.querySelector('button[aria-label="Confirm delete gone@x.com"]'), 'confirm again')
+  document.querySelector('button[aria-label="Confirm delete gone@x.com"]').click()
+  await waitFor(() => document.querySelector('.note-ok')?.textContent.includes('deleted from staff'), 'delete confirmation')
+  const dw = state.writes.filter((w) => w.table === 'staff' && w.op === 'delete')
+  console.log(`  delete → asks first, Cancel works, then ${dw.length} delete on staff → "${document.querySelector('.note-ok')?.textContent}"`)
+  if (dw.length !== 1) problems.push('delete not sent exactly once')
+  audit('/staff (delete)')
 }
 {
   // invite-staff not deployed yet: say so and open the no-email way
