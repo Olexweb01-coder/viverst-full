@@ -4,7 +4,6 @@ import { Clock, ShoppingBag, Wallet, PackageOpen, Newspaper, CalendarDays } from
 import { supabase } from '../lib/supabase.js'
 import { money, when } from '../lib/format.js'
 import { Note, Empty, Chip } from '../components/ui.jsx'
-import HostingNotice from '../components/HostingNotice.jsx'
 import { useAuth } from '../lib/hooks.js'
 import { isOps } from '../lib/constants.js'
 
@@ -63,7 +62,6 @@ export default function Dashboard() {
         <h1>{greeting()}{firstName ? `, ${firstName}` : ''}.</h1>
         <p>{!data ? 'Pulling today’s numbers…' : todo.length ? `On your plate: ${todo.join(' · ')}.` : 'Nothing is waiting on you. Orders, stock and content are all clear.'}</p>
       </section>
-      <HostingNotice />
       <Note kind="error">{error}</Note>
       {data && (
         <>

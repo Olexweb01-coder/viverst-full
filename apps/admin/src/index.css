@@ -241,9 +241,6 @@ tr[data-status="out"] { --status: var(--alert); }
 .login-brand { margin-bottom: 18px; }
 .login-brand img { width: 132px; height: auto; }
 
-.hosting-notice { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; }
-.hosting-notice .btn { flex: none; }
-@media (max-width: 600px) { .hosting-notice { flex-direction: column; } }
 
 /* ── dashboard figures ─────────────────────────────── */
 .hero {
