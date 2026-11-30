@@ -1,6 +1,7 @@
 /* A stand-in for @supabase/supabase-js used only by the headless test. It
    answers the queries the admin makes with fixed data and records writes. */
 const OWNER = { id: '11111111-1111-1111-1111-111111111111', email: 'owner@viverst.com' }
+const listeners = new Set()
 export const state = { session: { user: OWNER }, writes: [], uploads: [], invokes: [], role: 'owner', invites: 'on', authCalls: [] }
 
 const DATA = {
@@ -87,10 +88,17 @@ export function createClient() {
   return {
     auth: {
       getSession: async () => ({ data: { session: state.session } }),
-      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
+      onAuthStateChange: (fn) => { listeners.add(fn); return { data: { subscription: { unsubscribe() { listeners.delete(fn) } } } } },
       signInWithPassword: async ({ email }) => email === 'bad@x.com' ? { error: { message: 'Invalid login credentials' } } : { data: {}, error: null },
       signOut: async () => { state.session = null },
       updateUser: async (attrs) => { state.authCalls.push({ name: 'updateUser', attrs }); return { data: {}, error: null } },
+      verifyOtp: async (params) => {
+        state.authCalls.push({ name: 'verifyOtp', params })
+        if (params.token_hash !== 'good-code') return { data: {}, error: { message: 'Email link is invalid or has expired' } }
+        state.session = { user: { id: 'u-pending', email: 'pending@x.com' } }
+        listeners.forEach((fn) => fn('SIGNED_IN', state.session))
+        return { data: { session: state.session }, error: null }
+      },
       resetPasswordForEmail: async (email, opts) => { state.authCalls.push({ name: 'resetPasswordForEmail', email, opts }); return { data: {}, error: null } },
     },
     from: builder,
@@ -99,6 +107,7 @@ export function createClient() {
       if (name === 'invite-staff') {
         // not deployed yet: Supabase answers 404 with no "error" field
         if (state.invites === 'offline') return { data: null, error: { name: 'FunctionsHttpError', message: 'Edge Function returned a non-2xx status code', context: { status: 404, json: async () => ({ code: 'NOT_FOUND', message: 'Requested function was not found' }) } } }
+        if (body.action === 'forgot') return { data: { ok: true }, error: null }
         if (body.action === 'list') return { data: { ok: true, people: [{ user_id: OWNER.id, pending: false, last_sign_in_at: new Date().toISOString() }, { user_id: 'u-pending', pending: true, last_sign_in_at: null }] }, error: null }
         if (body.email === 'taken@x.com') return { data: null, error: { name: 'FunctionsHttpError', message: 'non-2xx', context: { status: 400, json: async () => ({ ok: false, error: 'There must always be at least one active owner.' }) } } }
         return { data: { ok: true, kind: body.email === 'customer@x.com' ? 'existing' : 'invited', email: body.email }, error: null }

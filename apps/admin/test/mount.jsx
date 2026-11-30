@@ -468,10 +468,15 @@ console.log('\n FORGOT PASSWORD AND SET PASSWORD')
   setVal(login[0], ''); forgot.click(); await sleep(60)
   console.log(`  no email typed → ${document.querySelector('.note-error')?.textContent}`)
   if (state.authCalls.some((c) => c.name === 'resetPasswordForEmail')) problems.push('reset sent with no email')
-  setVal(login[0], 'pending@x.com'); forgot.click(); await waitFor(() => document.querySelector('.note-ok'), 'reset confirmation')
-  const rc = state.authCalls.find((c) => c.name === 'resetPasswordForEmail')
-  console.log(`  forgot → reset email to ${rc?.email}, link opens ${rc?.opts.redirectTo}`)
-  if (rc?.email !== 'pending@x.com' || rc?.opts.redirectTo !== 'http://localhost/welcome') problems.push('forgot password sent wrongly')
+  setVal(login[0], 'pending@x.com'); state.invokes.length = 0; forgot.click(); await waitFor(() => document.querySelector('.note-ok'), 'reset confirmation')
+  const fc = state.invokes.find((i) => i.name === 'invite-staff' && i.body.action === 'forgot')
+  console.log(`  forgot → invite-staff(forgot, ${fc?.body.email}, ${fc?.body.redirect_to})`)
+  if (fc?.body.email !== 'pending@x.com' || fc?.body.redirect_to !== 'http://localhost/welcome') problems.push('forgot password sent wrongly')
+  if (state.authCalls.some((c) => c.name === 'resetPasswordForEmail')) problems.push('used Supabase mailer although the function answered')
+  // function not live yet → falls back to Supabase's own email
+  state.invites = 'offline'; forgot.click(); await waitFor(() => state.authCalls.some((c) => c.name === 'resetPasswordForEmail'), 'fallback reset')
+  console.log(`  forgot, function not live → falls back to Supabase email (${state.authCalls.find((c) => c.name === 'resetPasswordForEmail')?.email})`)
+  state.invites = 'on'
 
   // signed out on /welcome with an expired link
   root2.unmount()
@@ -482,11 +487,22 @@ console.log('\n FORGOT PASSWORD AND SET PASSWORD')
   audit('/welcome (expired)')
   r3.unmount()
 
-  // arriving from the email: Supabase has signed them in; they choose a password
-  window.history.replaceState({}, '', '/welcome')
-  state.session = { user: { id: 'u-pending', email: 'pending@x.com' } }
+  // a used or expired code in the link
+  window.history.replaceState({}, '', '/welcome?token_hash=old-code&type=invite')
+  const r5 = createRoot(document.getElementById('root')); r5.render(<App />)
+  await waitFor(() => h1() === 'This link has expired', 'used code → expired page')
+  console.log(`  used code → "${h1()}", address bar now ${window.location.pathname}${window.location.search}`)
+  if (window.location.search) problems.push('code left in the address bar')
+  r5.unmount()
+
+  // arriving from the email: the code is swapped for a session; they choose a password
+  window.history.replaceState({}, '', '/welcome?token_hash=good-code&type=invite')
   const r4 = createRoot(document.getElementById('root')); r4.render(<App />)
   await waitFor(() => h1() === 'Set your password' && document.querySelectorAll('input[type=password]').length === 2, 'set password form')
+  const vo = state.authCalls.filter((c) => c.name === 'verifyOtp' && c.params.token_hash === 'good-code')
+  console.log(`  invite link → verifyOtp(${vo[0]?.params.type}) ×${vo.length}, signed in as ${document.querySelector('strong')?.textContent}`)
+  if (vo.length !== 1) problems.push('one-time code used more or less than once')
+  if (window.location.search) problems.push('code left in the address bar')
   audit('/welcome')
   const pw = document.querySelectorAll('input[type=password]')
   setVal(pw[0], 'short'); setVal(pw[1], 'short'); document.querySelector('form').requestSubmit(); await sleep(60)

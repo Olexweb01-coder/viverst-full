@@ -26,9 +26,12 @@ export default function Login({ notStaff }) {
     setError(''); setSent('')
     if (!email.trim()) { setError('Type your email above first, then press “Forgot password”.'); return }
     setBusy(true)
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/welcome` })
+    const redirectTo = `${window.location.origin}/welcome`
+    // sent through the admin's own email (Resend); Supabase's mailer only if that isn't live yet
+    const { error } = await supabase.functions.invoke('invite-staff', { body: { action: 'forgot', email: email.trim(), redirect_to: redirectTo } })
+    const fallback = error ? await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo }) : { error: null }
     setBusy(false)
-    if (error) setError(/rate limit/i.test(error.message) ? 'Too many emails were sent just now. Try again in a few minutes.' : error.message)
+    if (fallback.error) setError(/rate limit/i.test(fallback.error.message) ? 'Too many emails were sent just now. Try again in a few minutes.' : fallback.error.message)
     else setSent('If that email can use the admin, a link to set a new password is on its way. Check spam too.')
   }
 
