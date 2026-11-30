@@ -4,7 +4,7 @@ import { X } from 'lucide-react'
 import { supabase } from '../lib/supabase.js'
 import { money, when } from '../lib/format.js'
 import { PageHead, Note, Empty, Field, Chip } from '../components/ui.jsx'
-import { useFlash } from '../lib/hooks.js'
+import { useAuth, useFlash } from '../lib/hooks.js'
 
 const STATUSES = ['awaiting_payment', 'paid', 'packed', 'shipped', 'delivered', 'cancelled', 'refunded']
 const LABEL = { awaiting_payment: 'Awaiting payment', paid: 'Paid', packed: 'Packed', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled', refunded: 'Refunded' }
@@ -19,6 +19,7 @@ export default function Orders() {
   const openId = params.get('open')
   const [rows, setRows] = useState(null)
   const [error, setError] = useState('')
+  const [deleted, setDeleted] = useFlash()
 
   const load = useCallback(async () => {
     let q = supabase.from('orders').select('id, number, name, email, phone, status, payment_method, total_kobo, created_at').order('created_at', { ascending: false }).limit(200)
@@ -36,6 +37,7 @@ export default function Orders() {
     <div className="page">
       <PageHead title="Orders" lede="Every order the shop takes. Open one to update payment and delivery." />
       <Note kind="error">{error}</Note>
+      <Note kind="ok">{deleted}</Note>
       <div className="filters" role="group" aria-label="Filter by status">
         <button type="button" className={status === 'all' ? 'active' : ''} onClick={() => setStatus('all')}>All</button>
         {STATUSES.map((s) => <button key={s} type="button" className={status === s ? 'active' : ''} onClick={() => setStatus(s)}>{LABEL[s]}</button>)}
@@ -56,12 +58,14 @@ export default function Orders() {
             </tr>))}</tbody>
         </table></div></div>
       )}
-      {openId && <OrderPanel id={openId} onClose={close} onChanged={load} />}
+      {openId && <OrderPanel id={openId} onClose={close} onChanged={load} onDeleted={(n) => { setDeleted(`Order ${n} deleted.`); close(); load() }} />}
     </div>
   )
 }
 
-function OrderPanel({ id, onClose, onChanged }) {
+function OrderPanel({ id, onClose, onChanged, onDeleted }) {
+  const { staff: me } = useAuth()
+  const [confirmDel, setConfirmDel] = useState(false)
   const [o, setO] = useState(null)
   const [error, setError] = useState('')
   const [flash, setFlash] = useFlash()
@@ -102,6 +106,16 @@ function OrderPanel({ id, onClose, onChanged }) {
     setFlash('Cancelled; stock returned.'); await load(); onChanged()
   }
 
+  /* Only a cancelled order can be deleted: its stock is already back. Deleting
+     removes it (and its items) for good, so it never shows again anywhere. */
+  async function del() {
+    setBusy(true); setError('')
+    const { error } = await supabase.from('orders').delete().eq('id', id).eq('status', 'cancelled')
+    setBusy(false); setConfirmDel(false)
+    if (error) { setError(error.message); return }
+    onDeleted(o.number)
+  }
+
   async function saveNote() {
     setBusy(true)
     const { error } = await supabase.from('orders').update({ staff_note: note }).eq('id', id)
@@ -138,6 +152,13 @@ function OrderPanel({ id, onClose, onChanged }) {
                     Mark {LABEL[to].toLowerCase()}
                   </button>))}
                 {CANCELLABLE.includes(o.status) && <button type="button" className="btn btn-danger right" disabled={busy} onClick={cancel}>Cancel order</button>}
+                {o.status === 'cancelled' && ['owner', 'manager'].includes(me?.role) && (confirmDel
+                  ? <>
+                      <span className="muted small">Delete {o.number} for good? This can’t be undone.</span>
+                      <button type="button" className="btn btn-danger" disabled={busy} onClick={del}>Yes, delete</button>
+                      <button type="button" className="btn" disabled={busy} onClick={() => setConfirmDel(false)}>Keep it</button>
+                    </>
+                  : <button type="button" className="btn btn-danger right" disabled={busy} onClick={() => setConfirmDel(true)}>Delete order</button>)}
               </div>
             </div>
 

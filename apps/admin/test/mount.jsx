@@ -142,6 +142,26 @@ if (!cancelRpc) problems.push('cancel did not call cancel_order')
 document.querySelector('.drawer-head button').click(); await sleep(60)
 console.log(`  close → drawer ${document.querySelector('.drawer') ? 'STILL OPEN' : 'closed'}, url ${window.location.search || '(clean)'}`)
 if (document.querySelector('.drawer')) problems.push('drawer did not close')
+{
+  // an open (not cancelled) order has no delete
+  go('/orders?open=o1'); await waitFor(() => document.querySelector('.drawer .order-items'), 'drawer o1 again')
+  if ([...document.querySelectorAll('.drawer button')].some((b) => b.textContent === 'Delete order')) problems.push('delete offered on an order that is not cancelled')
+  document.querySelector('.drawer-head button').click(); await sleep(60)
+  // a cancelled order: delete asks first, "Keep it" backs out, then deletes
+  go('/orders?open=o2'); await waitFor(() => document.querySelector('.drawer .order-items') && document.querySelector('.drawer').textContent.includes('VA-1000'), 'cancelled order drawer')
+  const btn = (t) => [...document.querySelectorAll('.drawer button')].find((b) => b.textContent === t)
+  state.writes.length = 0
+  btn('Delete order').click(); await waitFor(() => btn('Yes, delete'), 'delete asks to confirm')
+  if (state.writes.some((w) => w.op === 'delete')) problems.push('order deleted before confirming')
+  btn('Keep it').click(); await waitFor(() => btn('Delete order'), 'keep it backs out')
+  btn('Delete order').click(); await waitFor(() => btn('Yes, delete'), 'confirm again')
+  btn('Yes, delete').click()
+  await waitFor(() => !document.querySelector('.drawer') && document.querySelector('.note-ok')?.textContent.includes('VA-1000 deleted'), 'deleted and drawer closed')
+  const dw = state.writes.filter((w) => w.table === 'orders' && w.op === 'delete')
+  console.log(`  cancelled order → "Delete order" asks first, "Keep it" backs out, then ${dw.length} delete → "${document.querySelector('.note-ok')?.textContent}", drawer closed`)
+  if (dw.length !== 1) problems.push('order delete not sent exactly once')
+  audit('/orders (delete)')
+}
 
 console.log('\n STOCK')
 go('/inventory'); await waitFor(() => h1() === 'Stock' && document.querySelector('tbody tr'), 'stock rows')

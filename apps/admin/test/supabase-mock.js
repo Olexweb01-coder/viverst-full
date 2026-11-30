@@ -15,7 +15,10 @@ const DATA = {
   orders: [{ id: 'o1', number: 'VA-1001', name: 'Ada', email: 'ada@x.com', phone: '0801', status: 'awaiting_payment', payment_method: 'transfer', total_kobo: 13500000, created_at: new Date().toISOString() }],
   order_detail: [{ id: 'o1', number: 'VA-1001', name: 'Ada', email: 'ada@x.com', phone: '0801', status: 'awaiting_payment', payment_method: 'transfer', payment_ref: null, paid_at: null,
     subtotal_kobo: 13500000, delivery_kobo: 0, total_kobo: 13500000, delivery_address: { line1: '1 Road', city: 'Lagos', state: 'Lagos' }, customer_note: 'call first', staff_note: '', created_at: new Date().toISOString(),
-    items: [{ id: 1, product_id: 'p1', name: 'Yellow maize', unit: '50 kg bag', unit_price_kobo: 4500000, qty: 3, line_kobo: 13500000 }] }],
+    items: [{ id: 1, product_id: 'p1', name: 'Yellow maize', unit: '50 kg bag', unit_price_kobo: 4500000, qty: 3, line_kobo: 13500000 }] },
+    { id: 'o2', number: 'VA-1000', name: 'Test Buyer', email: 'test@x.com', phone: '0802', status: 'cancelled', payment_method: 'paystack', payment_ref: null, paid_at: null,
+      subtotal_kobo: 4500000, delivery_kobo: 0, total_kobo: 4500000, delivery_address: { line1: '2 Road', city: 'Lagos', state: 'Lagos' }, customer_note: '', staff_note: '', created_at: new Date().toISOString(),
+      items: [{ id: 2, product_id: 'p1', name: 'Yellow maize', unit: '50 kg bag', unit_price_kobo: 4500000, qty: 1, line_kobo: 4500000 }] }],
   inventory_movements: [{ id: 9, delta: 10, reason: 'received', note: 'first delivery', order_id: null, created_at: new Date().toISOString() }],
   events: [
     { id: 'e1', site: 'agro', slug: 'reimagining', title: 'Reimagining Agriculture', summary: 'A day on the chain', body: 'Details', location: 'Lagos', starts_at: new Date(Date.now() + 86400000 * 3).toISOString(), ends_at: null, cover: null, registration: true, capacity: 100, status: 'published', event_registrations: [{ count: 2 }] },
