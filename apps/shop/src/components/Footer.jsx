@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { SocialLinks, whatsappUrl, whatsappMessage } from '@viverst/ui'
-import wordmark from '@brand-assets/agro/wordmark-light.webp'
+import lockup from '@brand-assets/shop/lockup.webp'
 import { SHOP, SOCIALS } from '../lib/config.js'
 
 export default function Footer({ contact, shopName }) {
@@ -9,7 +9,7 @@ export default function Footer({ contact, shopName }) {
   return (
     <footer className="shop-footer">
       <div className="container shop-footer-inner">
-        <div><img src={wordmark} alt="Viverst Agro" width="140" height="36" /><p>Cleaned, graded and packed to move. Part of <a href={SHOP.groupUrl}>{SHOP.group}</a>.</p><SocialLinks brand={SHOP.parent} links={SOCIALS} className="shop-social" /></div>
+        <div><span className="shop-footer-logo"><img src={lockup} alt="Shop Agro by Viverst" width="109" height="30" /></span><p>Cleaned, graded and packed to move. Part of <a href={SHOP.groupUrl}>{SHOP.group}</a>.</p><SocialLinks brand={SHOP.parent} links={SOCIALS} className="shop-social" /></div>
         <div className="shop-footer-links">
           <Link to="/products">All products</Link>
           <Link to="/cart">Cart</Link>

@@ -1,6 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
 import { ShoppingBag, ArrowUpRight, UserRound } from 'lucide-react'
-import lockup from '@brand-assets/agro/lockup.webp'
+import lockup from '@brand-assets/shop/lockup.webp'
 import { useCart } from '../lib/cartContext.js'
 import { useAuth } from '../lib/authContext.js'
 import { SHOP } from '../lib/config.js'
@@ -11,7 +11,7 @@ export default function Header() {
   return (
     <header className="shop-header">
       <div className="container shop-header-inner">
-        <Link to="/" className="shop-brand" aria-label={`${SHOP.name} home`}><img src={lockup} alt="Viverst Agro" width="150" height="40" /><span className="shop-brand-tag">Shop</span></Link>
+        <Link to="/" className="shop-brand" aria-label={`${SHOP.name} home`}><img src={lockup} alt="Shop Agro by Viverst" width="160" height="44" /></Link>
         <nav className="shop-nav" aria-label="Shop">
           <NavLink to="/" end>Home</NavLink>
           <NavLink to="/products">Products</NavLink>

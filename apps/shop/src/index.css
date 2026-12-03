@@ -15,7 +15,7 @@ body { font-variation-settings: "wdth" 100, "opsz" 14; }
 .shop-header { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
 .shop-header-inner { display: flex; align-items: center; gap: 18px; min-height: 68px; }
 .shop-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
-.shop-brand img { height: 36px; width: auto; display: block; }
+.shop-brand img { height: 44px; width: auto; display: block; }
 .shop-brand-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--on-accent); background: var(--accent); padding: 3px 8px; border-radius: 999px; }
 .shop-nav { display: flex; gap: 4px; margin-left: 6px; }
 .shop-nav a { padding: 8px 12px; border-radius: 999px; text-decoration: none; color: var(--ink); font-weight: 500; font-size: 15px; display: inline-flex; align-items: center; gap: 4px; }
@@ -32,11 +32,11 @@ body { font-variation-settings: "wdth" 100, "opsz" 14; }
   .shop-brand { flex-shrink: 0; }
   .shop-nav { order: 3; width: 100%; margin-left: -12px; padding-bottom: 6px; }
 }
-/* on phones the logo scales with the screen so it, the badge and both 44px
-   icons always fit the top line, down to a 320px screen */
+/* on phones the logo scales with the screen so it and both 44px icons
+   always fit the top line, down to a 320px screen */
 @media (max-width: 640px) {
   .shop-header-inner { column-gap: 8px; }
-  .shop-brand img { height: clamp(18px, 5.6vw, 30px); }
+  .shop-brand img { height: clamp(26px, 8.5vw, 38px); }
 }
 
 /* ── hero ─────────────────────────────────────────── */
@@ -192,6 +192,9 @@ body { font-variation-settings: "wdth" 100, "opsz" 14; }
 .shop-footer { background: var(--ink); color: rgba(255,255,255,0.85); margin-top: var(--section-y); }
 .shop-footer-inner { padding-block: 40px 28px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; }
 .shop-footer img { height: 30px; width: auto; margin-bottom: 12px; }
+/* the Shop Agro logo has dark-green lettering, so on the dark footer it sits on a light card */
+.shop-footer-logo { display: inline-block; background: #fefefe; padding: 8px 12px; border-radius: 10px; margin-bottom: 12px; }
+.shop-footer .shop-footer-logo img { display: block; margin-bottom: 0; }
 .shop-footer a { color: #fff; }
 .shop-footer h3, .cat-tile-text strong { color: #fff; }
 .shop-footer-links { display: grid; gap: 8px; align-content: start; }
