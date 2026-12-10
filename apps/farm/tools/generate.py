@@ -186,7 +186,7 @@ def mosaic():
     return '<div class="mos">' + ''.join(f'<figure class="clip rv" style="--i:{i}">{img(n, a, "(max-width:900px) 100vw, 50vw" if i==0 else "(max-width:900px) 50vw, 25vw", px=5)}<figcaption>{c}</figcaption></figure>' for i, (n, a, c) in enumerate(MOS)) + '</div>'
 
 def hero_home():
-    frames = [('agronomist-inspecting-crops','Agronomist inspecting young crops'),('farmland-at-sunset','Farmland at sunset'),('cassava-farmer-in-field','Cassava farm in Akwa Ibom'),('greenhouse-seedling-tables','Seedling house'),('tomato-trader-lagos','Rice harvest')]
+    frames = [('agronomist-inspecting-crops','Agronomist inspecting young crops'),('farmland-at-sunset','Farmland at sunset'),('cassava-farmer-in-field','Cassava farm in Akwa Ibom'),('greenhouse-seedling-tables','Seedling house'),('vegetables-in-crates','Fresh produce in crates')]
     f_html = ''.join(f'<div class="hx-f" style="animation-delay:{i*5}s">{img(n, "", "(max-width:900px) 90vw, 540px", eager=(i==0))}</div>' for i, (n, c) in enumerate(frames))
     caps = ''.join(f'<span style="animation-delay:{i*5}s">{c}</span>' for i, (n, c) in enumerate(frames))
     sp = ic(I['sprout'], 34)
@@ -344,7 +344,7 @@ P.append(page('training','Agricultural Training | Viverst Farm Training','Practi
 
 # CONTACT
 P.append(page('contact','Contact Viverst Farm | Email, Phone and WhatsApp','Contact Viverst Farm by email, phone or WhatsApp, or send a short message. Tell us where your farm is and we will confirm how we can support it.',
- phero([('Home','#'),('Contact','')],'Talk to Viverst Farm.','Send a short message, call or chat on WhatsApp. For a full project enquiry, use the Request Assessment form so we have the details we need.','tomato-trader-lagos','Produce trader with fresh tomatoes at a Lagos market',btn('#request-assessment','Request a Farm Assessment')+f'<a class="btn ghost" href="{WA}" target="_blank" rel="noopener">Chat on WhatsApp</a>') + f'''
+ phero([('Home','#'),('Contact','')],'Talk to Viverst Farm.','Send a short message, call or chat on WhatsApp. For a full project enquiry, use the Request Assessment form so we have the details we need.','greenhouse-specialist-at-work','Farm specialist checking crops in a greenhouse',btn('#request-assessment','Request a Farm Assessment')+f'<a class="btn ghost" href="{WA}" target="_blank" rel="noopener">Chat on WhatsApp</a>') + f'''
 <section class="band"><div class="w g2" style="align-items:start">
 <div class="rv l"><div class="contact-list stg">
 <a href="mailto:{EMAIL}"><span class="hexi" style="margin:0;flex:none">{ic(I["mail"])}</span><span><b>Email</b><span>{EMAIL}</span></span></a>
