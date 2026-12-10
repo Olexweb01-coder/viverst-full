@@ -191,8 +191,8 @@ export const WHAT_WE_DO = [
 ];
 
 export const STATS = [
-  { value: 2, suffix: "", label: "Companies operating" },
-  { value: 9, suffix: "", label: "Business units" },
+  { value: SUBSIDIARIES.length, suffix: "", label: "Companies operating" },
+  { value: SUBSIDIARIES.reduce((n, s) => n + s.units.length, 0), suffix: "", label: "Business units" },
   { value: 10, suffix: "", label: "Core values" },
   { value: 1, suffix: "", label: "Name behind it all" },
 ];
