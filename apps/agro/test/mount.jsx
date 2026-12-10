@@ -3,7 +3,7 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import App from '../src/App.jsx'
-import { SHOWCASE, SOCIALS, WHATSAPP, BUSINESS } from '../src/data/agro.js'
+import { SHOWCASE, SOCIALS, WHATSAPP, BUSINESS, NAV_LINKS } from '../src/data/agro.js'
 
 /* Each route states the heading it expects. A flat wait proves nothing: if the
    page has not swapped yet the walk measures the one it just left, and the
@@ -226,7 +226,7 @@ const run = async () => {
     await wait(500)
     const drawerLinks = document.querySelectorAll('.nav-drawer-link').length
     const locked = document.body.style.overflow === 'hidden'
-    if (drawerLinks !== 5) problems.push(`drawer rendered ${drawerLinks} links, expected 5`)
+    if (drawerLinks !== NAV_LINKS.length) problems.push(`drawer rendered ${drawerLinks} links, expected ${NAV_LINKS.length}`)
     if (!locked) problems.push('drawer did not lock body scroll')
     rows.push({ path: '(drawer)', chars: drawerLinks, links: 0, h1: `bodyLocked=${locked}` })
     window.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape' }))

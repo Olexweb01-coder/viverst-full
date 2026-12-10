@@ -173,6 +173,8 @@ export const NAV_LINKS = [
   { to: '/', label: 'Home' },
   { to: '/about', label: 'About' },
   { to: '/solutions', label: 'What we do' },
+  // the community landing page has its own menu and footer (see App.jsx)
+  { to: '/community', label: 'Community' },
   // the products live in the shop; this entry leaves the site, so it is an href, not a route
   { href: 'https://shopagro.viverst.com', label: 'Shop' },
   { to: '/contact', label: 'Contact' },
