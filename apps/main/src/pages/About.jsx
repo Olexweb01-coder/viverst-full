@@ -22,7 +22,7 @@ export default function About() {
     <>
       <Seo
         title="About | Viverst Global Limited"
-        description="Vision, mission, purpose and brand architecture of Viverst Global Limited — the diversified holding company behind Viverst Agro and Viverst Studio."
+        description="Vision, mission, purpose and brand architecture of Viverst Global Limited — the diversified holding company behind Viverst Agro, Viverst Studio, Viverst Farm and Shop Agro."
         path="/about"
       />
 

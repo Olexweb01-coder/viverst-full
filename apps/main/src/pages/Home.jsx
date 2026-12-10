@@ -21,7 +21,7 @@ export default function Home() {
     <>
       <Seo
         title="Viverst Global Limited | Diversified Corporate Group"
-        description="Parent company of Viverst Agro and Viverst Studio. Vision, governance and shared resources for businesses across agriculture, technology and design in Lagos, Nigeria."
+        description="Parent company of Viverst Agro, Viverst Studio, Viverst Farm and Shop Agro. Vision, governance and shared resources for businesses across agriculture, technology and design in Lagos, Nigeria."
         path="/"
       />
 
@@ -116,7 +116,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ─────────────── THE TWO COMPANIES ─────────────── */}
+      {/* ─────────────── THE COMPANIES ─────────────── */}
       <section className="section section--tight">
         <div className="container">
           <Reveal>

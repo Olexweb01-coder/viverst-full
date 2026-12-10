@@ -10,6 +10,8 @@ import boardroom from '@brand-assets/main/img/boardroom.webp'
 import city from '@brand-assets/main/img/city.webp'
 import agroIcon from '@brand-assets/agro/icon-small.webp'
 import studioIcon from '@brand-assets/studio/icon-small.webp'
+import farmIcon from '@brand-assets/farm/icon-small.webp'
+import shopIcon from '@brand-assets/shop/icon-small.webp'
 
 export const COMPANY = {
   legalName: "Viverst Global Limited",
@@ -87,6 +89,58 @@ export const SUBSIDIARIES = [
       paper: "#e9ecef",
       font: '"Poppins", "Bricolage Grotesque", sans-serif',
       rgb: "131, 56, 236",
+    },
+  },
+  {
+    key: "farm",
+    path: "https://farm.viverst.com",
+    external: true,
+    name: "Viverst Farm",
+    logo: farmIcon,
+    short: "Farm",
+    tagline: "From farm setup to productive operations.",
+    summary: "Farms planned, built and run as organised production systems.",
+    blurb: "Farm setup · production · management · training",
+    units: [
+      { name: "Farm Setup & Development", icon: "wrench" },
+      { name: "Agricultural Production", icon: "sprout" },
+      { name: "Farm Management", icon: "gauge" },
+      { name: "Advisory & Training", icon: "users" },
+    ],
+    theme: {
+      deep: "#0e2e17",
+      bright: "#9abc05",
+      accent: "#ffc926",
+      warm: "#f96015",
+      paper: "#f3e8cc",
+      font: '"Roboto Flex", "Bricolage Grotesque", sans-serif',
+      rgb: "154, 188, 5",
+    },
+  },
+  {
+    key: "shop",
+    path: "https://shopagro.viverst.com",
+    external: true,
+    name: "Shop Agro",
+    logo: shopIcon,
+    short: "Shop Agro",
+    tagline: "Viverst Agro's produce, sold online.",
+    summary: "Grains and staples, cleaned, graded and delivered.",
+    blurb: "Grains · staples · food packages · delivery",
+    units: [
+      { name: "Grains & Staples", icon: "leaf" },
+      { name: "Food Packages", icon: "package" },
+      { name: "Pay Online", icon: "check" },
+      { name: "Delivery", icon: "truck" },
+    ],
+    theme: {
+      deep: "#1d5a28",
+      bright: "#9abc05",
+      accent: "#ffc926",
+      warm: "#f96015",
+      paper: "#eef4e2",
+      font: '"Roboto Flex", "Bricolage Grotesque", sans-serif',
+      rgb: "143, 193, 62",
     },
   },
 ];
@@ -194,6 +248,8 @@ export const CAREER_PLACES = [
   "Viverst Global Limited",
   "Viverst Agro",
   "Viverst Studio",
+  "Viverst Farm",
+  "Shop Agro",
 ]
 export const CAREER_AREAS = [
   "Agriculture and agro-processing",

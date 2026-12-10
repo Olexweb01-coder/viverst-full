@@ -75,7 +75,7 @@ export default function Careers() {
     <>
       <Seo
         title="Careers | Viverst Global Limited"
-        description="Build your career with Viverst Global Limited, Viverst Agro and Viverst Studio. Tell us your area of interest and experience, and we will be in touch when a role fits. Applications go to hr@viverst.com."
+        description="Build your career with Viverst Global Limited, Viverst Agro, Viverst Studio and Viverst Farm. Tell us your area of interest and experience, and we will be in touch when a role fits. Applications go to hr@viverst.com."
         path="/careers"
       />
 

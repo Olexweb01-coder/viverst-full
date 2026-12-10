@@ -18,7 +18,7 @@ export default function Businesses() {
     <>
       <Seo
         title="Our Businesses | Viverst Global Limited"
-        description="Viverst Agro and Viverst Studio — the companies inside Viverst Global Limited, and what each one does."
+        description="Viverst Agro, Viverst Studio, Viverst Farm and Shop Agro — the companies inside Viverst Global Limited, and what each one does."
         path="/businesses"
       />
 
