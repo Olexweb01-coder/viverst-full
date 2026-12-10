@@ -186,7 +186,7 @@ def mosaic():
     return '<div class="mos">' + ''.join(f'<figure class="clip rv" style="--i:{i}">{img(n, a, "(max-width:900px) 100vw, 50vw" if i==0 else "(max-width:900px) 50vw, 25vw", px=5)}<figcaption>{c}</figcaption></figure>' for i, (n, a, c) in enumerate(MOS)) + '</div>'
 
 def hero_home():
-    frames = [('farm-team-harvesting-leafy-greens','Harvesting leafy greens'),('farmland-at-sunset','Farmland at sunset'),('cassava-farmer-in-field','Cassava farm in Akwa Ibom'),('greenhouse-seedling-tables','Seedling house'),('tomato-trader-lagos','Rice harvest')]
+    frames = [('agronomist-inspecting-crops','Agronomist inspecting young crops'),('farmland-at-sunset','Farmland at sunset'),('cassava-farmer-in-field','Cassava farm in Akwa Ibom'),('greenhouse-seedling-tables','Seedling house'),('tomato-trader-lagos','Rice harvest')]
     f_html = ''.join(f'<div class="hx-f" style="animation-delay:{i*5}s">{img(n, "", "(max-width:900px) 90vw, 540px", eager=(i==0))}</div>' for i, (n, c) in enumerate(frames))
     caps = ''.join(f'<span style="animation-delay:{i*5}s">{c}</span>' for i, (n, c) in enumerate(frames))
     sp = ic(I['sprout'], 34)
@@ -625,7 +625,7 @@ def nav_state(h, path, group):
 
 def write(path, title, desc, main, group='', home=False, noindex=False):
     url = SITE + path if path != '/404.html' else SITE + '/'
-    pre = ('<link rel="preload" as="image" href="/img/farm-team-harvesting-leafy-greens-1280.webp" imagesrcset="/img/farm-team-harvesting-leafy-greens-640.webp 640w, /img/farm-team-harvesting-leafy-greens-1280.webp 1280w" imagesizes="(max-width: 900px) 90vw, 540px">' if home else '')
+    pre = ('<link rel="preload" as="image" href="/img/agronomist-inspecting-crops-1280.webp" imagesrcset="/img/agronomist-inspecting-crops-640.webp 640w, /img/agronomist-inspecting-crops-1280.webp 1280w" imagesizes="(max-width: 900px) 90vw, 540px">' if home else '')
     doc = f'''<!DOCTYPE html>
 <html lang="en-NG">
 <head>
@@ -635,7 +635,7 @@ def write(path, title, desc, main, group='', home=False, noindex=False):
 <meta name="description" content="{html.escape(desc)}">
 {'<meta name="robots" content="noindex">' if noindex else f'<link rel="canonical" href="{url}">'}
 <meta name="theme-color" content="#18542a">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Viverst Farm"><meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/img/og-viverst-farm.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Viverst Farm"><meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/img/og-viverst-farm-v2.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/img/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="preload" as="font" type="font/woff2" href="/fonts/fraunces-latin-wght-normal.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/fonts/roboto-flex-latin-wght-normal.woff2" crossorigin>
 {pre}
